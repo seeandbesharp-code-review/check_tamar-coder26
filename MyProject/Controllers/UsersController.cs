@@ -3,35 +3,53 @@ using System.Runtime.Intrinsics.Arm;
 using System.Text.Json;
 using Service;
 using Entities;
+using AutoMapper;
+using DTOs;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MyProject.Controllers
 {
     
+    
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
     {
         Iservice userservice;
-        public UsersController(Iservice iuserservice)
+        ILogger<UsersController> logger;
+        IConfiguration configuration;
+        IPasswordService passwordService;
+        IMapper mapper;
+        public UsersController(Iservice iuserservice,ILogger<UsersController> ilogger,
+            IConfiguration configuration,IPasswordService passwordService,IMapper mapper)
         {
             userservice = iuserservice;
+            this.logger = ilogger;
+            this.configuration = configuration;
+            this.passwordService = passwordService;
+            this.mapper = mapper;
+
         }
         // GET: api/<UsersController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "China", "Japan", "Israel" };
-        }
+        //[HttpGet]
+        //public IEnumerable<string> Get()
+        //{
+        //    return new string[] { "China", "Japan", "Israel" };
+        //}
 
-        static string filePath = "User.txt";
+        //static string filePath = "User.txt";
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
-        public ActionResult<Users> Get(int id)
+        public async Task<ActionResult<UserResponseDTO>> Get(int id)
             {
 
-            return NotFound() ;
+             Users user = await userservice.GetById(id);
+             if(user == null) 
+                return NotFound();
+            UserResponseDTO userResponseDTO=mapper.Map<Users,UserResponseDTO>(user);
+            return Ok(userResponseDTO);
+             //return NotFound() ;
             }
         
         //POST api/<UsersController>
@@ -46,28 +64,50 @@ namespace MyProject.Controllers
         //    return Ok(user);
         //}
         [HttpPost]
-        public ActionResult<Users> Post([FromBody] Users user)
+        public async Task<ActionResult<UserResponseDTO>> Post([FromBody] UserRequestDTO userDTO)
         {
-              
-           return userservice.AddUser(user);
+           int PasswordStrength = passwordService.Post(userDTO.Password);
+            if (PasswordStrength < int.Parse(configuration["passwordStrength"]))
+            {
+                return BadRequest("no strength password");
+            }
+
+            Users user = await userservice.Post(mapper.Map< UserRequestDTO,Users> (userDTO));
+            if (user == null)
+                return NotFound();
+            UserRequestDTO userRequestDTO = mapper.Map<Users, UserRequestDTO>(user);
+            return Ok(userRequestDTO);
         }
         [HttpPost ("Login")]
-        public ActionResult<Users> PostLog([FromBody] LogUsers loginUser)
+        public async Task<ActionResult<UserResponseDTO>> PostLog([FromBody] LogUsers loginUser)
         {
-            return userservice.GetUser(loginUser);
+            Users user = await userservice.Login(loginUser);
+            if(user== null)
+                return NoContent();
+
+            logger.LogInformation("user sucssesfuly log in");
+            return Ok(mapper.Map< Users,UserResponseDTO>(user));
         }
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public void Put(int id, [FromBody] Users putuser)
+        public async Task<IActionResult>  Put(int id, [FromBody] Users putuser)
         {
-             userservice.Update(id, putuser);
+            try
+            {
+               await userservice.Put(id, putuser);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         // DELETE api/<UsersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
+        //[HttpDelete("{id}")]
+        //public void Delete(int id)
+        //{
 
-        }
+        //}
     }
 }

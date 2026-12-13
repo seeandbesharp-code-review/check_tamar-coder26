@@ -1,4 +1,0 @@
-D:\API 02.11\MyProject 29.10\MyProject\wwwroot\Home.js
-D:\API 02.11\MyProject 29.10\MyProject\wwwroot\Update.js
-D:\API 02.11\MyProject 29.10\MyProject\wwwroot\Update.html
-D:\API 02.11\MyProject 29.10\MyProject\wwwroot\Home.html

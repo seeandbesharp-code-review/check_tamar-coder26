@@ -2,7 +2,7 @@
 const signIn = async () => {
 
     const postData = {
-        useremail: document.querySelector("#useremail").value,
+        email: document.querySelector("#useremail").value,
         firstName: document.querySelector("#firstName").value,
         lastName: document.querySelector("#lastName").value,
         password: document.querySelector("#password").value

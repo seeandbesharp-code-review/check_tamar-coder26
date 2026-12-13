@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Zxcvbn;
+using Service;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MyProject.Controllers
@@ -8,38 +9,46 @@ namespace MyProject.Controllers
     [ApiController]
     public class Passwords : ControllerBase
     {
-        // GET: api/<Passwordr>
-        [HttpGet]
-        public IEnumerable<string> Get()
+        IPasswordService passwordService;
+        public Passwords(IPasswordService passwordService)
         {
-            return new string[] { "value1", "value2" };
+            this.passwordService = passwordService;
         }
+        
+        // GET: api/<Passwordr>
+        //[HttpGet]
+        //public IEnumerable<string> Get()
+        //{
+        //    return new string[] { "value1", "value2" };
+        //}
 
         // GET api/<Passwordr>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
+        //[HttpGet("{id}")]
+        ////public string Get(int id)
+        ////{
+        ////    return "value";
+        ////}
+        
 
         // POST api/<Passwordr>
         [HttpPost]
         public IActionResult Post([FromBody] string pass)
         {
-            var resulte = Zxcvbn.Core.EvaluatePassword(pass);
-            return Ok(resulte.Score);
+            return Ok(passwordService.Post(pass));
         }
 
-        // PUT api/<Passwordr>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
+        //PUT api/<Passwordr>/5
+        //[HttpPut("{id}")]
+        //public void Put(int id, [FromBody] string value)
+        //{
+        //}
 
         // DELETE api/<Passwordr>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+        //[HttpDelete("{id}")]
+        //public void Delete(int id)
+        //{
+        //}
     }
 }
+
+
